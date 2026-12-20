@@ -71,9 +71,6 @@ input {
 }
 
 .apps {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
   max-width: 430px;
   margin: 25px auto;
 }
@@ -85,6 +82,7 @@ input {
   padding: 17px 5px;
   color: white;
   font-size: 16px;
+  cursor: pointer;
 }
 
 .app span {
@@ -125,39 +123,9 @@ input {
 <h2>APP CONTROL</h2>
 
 <div class="apps">
-
-<div class="app" onclick="openApp('instagram')">
-<span>📸</span>Instagram
-</div>
-
-<div class="app" onclick="openApp('whatsapp')">
-<span>💬</span>WhatsApp
-</div>
-
-<div class="app" onclick="openApp('youtube')">
-<span>▶️</span>YouTube
-</div>
-
-<div class="app" onclick="openApp('chrome')">
-<span>🌐</span>Chrome
-</div>
-
-<div class="app" onclick="openApp('camera')">
-<span>📷</span>Camera
-</div>
-
-<div class="app" onclick="openApp('chatgpt')">
-<span>🤖</span>ChatGPT
-</div>
-
-<div class="app" onclick="openApp('gmail')">
-<span>✉️</span>Gmail
-</div>
-
-<div class="app" onclick="openApp('free fire max')">
-<span>🎮</span>Free Fire MAX
-</div>
-
+  <div class="app" onclick="openInstagram()">
+    <span>📸</span>Instagram
+  </div>
 </div>
 
 <p class="small">JARVIS AI Assistant | Android Edition</p>
@@ -177,91 +145,18 @@ function speak(text) {
   window.speechSynthesis.speak(speech);
 }
 
-// Android app packages
-const apps = {
+// Launch Instagram Android app
+function openInstagram() {
 
-  "instagram": {
-    package: "com.instagram.android",
-    url: "https://www.instagram.com/"
-  },
+  speak("Opening Instagram");
 
-  "whatsapp": {
-    package: "com.whatsapp",
-    url: "https://www.whatsapp.com/"
-  },
-
-  "youtube": {
-    package: "com.google.android.youtube",
-    url: "https://www.youtube.com/"
-  },
-
-  "chrome": {
-    package: "com.android.chrome",
-    url: "https://www.google.com/"
-  },
-
-  "chatgpt": {
-    package: "com.openai.chatgpt",
-    url: "https://chatgpt.com/"
-  },
-
-  "gmail": {
-    package: "com.google.android.gm",
-    url: "https://mail.google.com/"
-  },
-
-  "free fire max": {
-    package: "com.dts.freefiremax",
-    url: null
-  }
-
-};
-
-// Open Android app using package intent
-function openApp(name) {
-
-  name = name.toLowerCase().trim();
-
-  if (name === "free fire" || name === "freefire") {
-    name = "free fire max";
-  }
-
-  const app = apps[name];
-
-  if (!app) {
-    speak("Sorry, I don't know this application.");
-    return;
-  }
-
-  speak("Opening " + name);
-
-  let intent;
-
-  if (name === "instagram") {
-    intent =
-      "intent://instagram.com/#Intent;" +
-      "scheme=https;" +
-      "package=" + app.package +
-      ";end";
-
-  } else if (name === "free fire max") {
-
-    intent =
-      "intent://#Intent;" +
-      "action=android.intent.action.MAIN;" +
-      "category=android.intent.category.LAUNCHER;" +
-      "package=" + app.package +
-      ";end";
-
-  } else {
-
-    intent =
-      "intent://#Intent;" +
-      "action=android.intent.action.MAIN;" +
-      "category=android.intent.category.LAUNCHER;" +
-      "package=" + app.package +
-      ";end";
-  }
+  const intent =
+    "intent://instagram.com/#Intent;" +
+    "scheme=https;" +
+    "package=com.instagram.android;" +
+    "S.browser_fallback_url=" +
+    encodeURIComponent("https://www.instagram.com/") +
+    ";end";
 
   window.location.href = intent;
 }
@@ -295,8 +190,7 @@ if (SpeechRecognition) {
   };
 
   recognition.onerror = function() {
-    statusText.innerText =
-      "Voice error. Please try again.";
+    statusText.innerText = "Voice error. Please try again.";
   };
 
   recognition.onend = function() {
@@ -347,54 +241,14 @@ function processCommand(command) {
 
   command = command.toLowerCase().trim();
 
-  // App opening
   if (
     command.includes("instagram") ||
     command.includes("insta")
   ) {
-    openApp("instagram");
+    openInstagram();
     return;
   }
 
-  if (command.includes("whatsapp")) {
-    openApp("whatsapp");
-    return;
-  }
-
-  if (command.includes("youtube")) {
-    openApp("youtube");
-    return;
-  }
-
-  if (command.includes("chrome")) {
-    openApp("chrome");
-    return;
-  }
-
-  if (command.includes("camera")) {
-    openCamera();
-    return;
-  }
-
-  if (command.includes("chatgpt")) {
-    openApp("chatgpt");
-    return;
-  }
-
-  if (command.includes("gmail")) {
-    openApp("gmail");
-    return;
-  }
-
-  if (
-    command.includes("free fire") ||
-    command.includes("freefire")
-  ) {
-    openApp("free fire max");
-    return;
-  }
-
-  // Time
   if (command.includes("time")) {
 
     const time = new Date().toLocaleTimeString(
@@ -406,7 +260,6 @@ function processCommand(command) {
     return;
   }
 
-  // Date
   if (command.includes("date")) {
 
     const date = new Date().toLocaleDateString("en-IN");
@@ -415,30 +268,6 @@ function processCommand(command) {
     return;
   }
 
-  // Google search
-  if (
-    command.includes("search") ||
-    command.includes("google")
-  ) {
-
-    const query = command
-      .replace("search", "")
-      .replace("google", "")
-      .trim();
-
-    if (query) {
-      speak("Searching Google");
-      window.location.href =
-        "https://www.google.com/search?q=" +
-        encodeURIComponent(query);
-    } else {
-      speak("What should I search?");
-    }
-
-    return;
-  }
-
-  // Greetings
   if (command.includes("hello")) {
     speak("Hello. I am JARVIS. How can I help you?");
     return;
@@ -455,19 +284,6 @@ function processCommand(command) {
   }
 
   speak("Sorry, I don't know that command yet.");
-}
-
-// Camera
-function openCamera() {
-
-  speak("Opening camera");
-
-  const intent =
-    "intent://#Intent;" +
-    "action=android.media.action.STILL_IMAGE_CAMERA;" +
-    "end";
-
-  window.location.href = intent;
 }
 
 </script>
