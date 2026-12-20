@@ -59,9 +59,8 @@ h1 {
 }
 
 #status {
-  color: #ffffff;
+  color: white;
   margin: 20px;
-  font-size: 15px;
 }
 
 button {
@@ -73,11 +72,6 @@ button {
   font-size: 16px;
   margin: 8px;
   cursor: pointer;
-}
-
-button:active {
-  background: #00d9ff;
-  color: #000;
 }
 
 input {
@@ -112,56 +106,56 @@ input {
 
 <div class="container">
 
-  <h1>J.A.R.V.I.S</h1>
+<h1>J.A.R.V.I.S</h1>
 
-  <div class="circle">
-    <span>AI</span>
-  </div>
+<div class="circle">
+  <span>AI</span>
+</div>
 
-  <div id="status">SYSTEM OFFLINE</div>
+<div id="status">SYSTEM OFFLINE</div>
 
-  <button onclick="startListening()">
-    ACTIVATE JARVIS
-  </button>
+<button onclick="startListening()">
+ACTIVATE JARVIS
+</button>
 
-  <button onclick="stopListening()">
-    STOP
-  </button>
+<button onclick="stopListening()">
+STOP
+</button>
 
-  <br>
+<br>
 
-  <input
-    type="text"
-    id="commandInput"
-    placeholder="Type a command..."
-  >
+<input
+  type="text"
+  id="commandInput"
+  placeholder="Type a command..."
+>
 
-  <button onclick="sendCommand()">
-    SEND
-  </button>
+<button onclick="sendCommand()">SEND</button>
 
-  <div id="response">
-    Hello! I am JARVIS. Ready to assist you.
-  </div>
+<div id="response">
+Hello! I am JARVIS. Ready to assist you.
+</div>
 
-  <div class="apps">
-    <h3>CONNECTED APPLICATIONS</h3>
-    Instagram | WhatsApp | YouTube | Chrome
-    <br>
-    Camera | ChatGPT | Gmail | Free Fire
-  </div>
+<div class="apps">
+<h3>CONNECTED APPLICATIONS</h3>
+Instagram | WhatsApp | YouTube | Chrome
+<br>
+Camera | ChatGPT | Gmail
+<br>
+Free Fire | Free Fire MAX
+</div>
 
 </div>
 
 <script>
 
-// =================================
-// JARVIS VOICE SYSTEM
-// =================================
+// ================================
+// VOICE SYSTEM
+// ================================
 
 const SpeechRecognition =
-  window.SpeechRecognition ||
-  window.webkitSpeechRecognition;
+window.SpeechRecognition ||
+window.webkitSpeechRecognition;
 
 let recognition = null;
 let listening = false;
@@ -169,324 +163,362 @@ let restarting = false;
 
 function speak(message) {
 
-  document.getElementById("response").innerText = message;
+document.getElementById("response").innerText = message;
 
-  if (!("speechSynthesis" in window)) return;
+if (!("speechSynthesis" in window)) return;
 
-  window.speechSynthesis.cancel();
+window.speechSynthesis.cancel();
 
-  const speech = new SpeechSynthesisUtterance(message);
+const speech = new SpeechSynthesisUtterance(message);
 
-  speech.lang = "en-IN";
-  speech.rate = 1;
-  speech.pitch = 1;
+speech.lang = "en-IN";
+speech.rate = 1;
+speech.pitch = 1;
 
-  window.speechSynthesis.speak(speech);
+window.speechSynthesis.speak(speech);
+
 }
 
 
-// =================================
+// ================================
 // VOICE ACTIVATION
-// =================================
+// ================================
 
 function startListening() {
 
-  if (!SpeechRecognition) {
-    speak("Voice recognition is not supported in this browser.");
-    return;
-  }
-
-  if (listening) return;
-
-  listening = true;
-
-  recognition = new SpeechRecognition();
-
-  recognition.lang = "en-IN";
-  recognition.continuous = true;
-  recognition.interimResults = false;
-
-  recognition.onstart = function() {
-
-    document.getElementById("status").innerText =
-      "JARVIS IS ONLINE";
-
-    speak("JARVIS activated. How can I help you?");
-  };
-
-  recognition.onresult = function(event) {
-
-    const result =
-      event.results[event.results.length - 1];
-
-    if (!result.isFinal) return;
-
-    const command = result[0].transcript.toLowerCase().trim();
-
-    document.getElementById("response").innerText =
-      "You said: " + command;
-
-    processCommand(command);
-  };
-
-  recognition.onerror = function(event) {
-
-    if (event.error === "not-allowed") {
-      listening = false;
-      document.getElementById("status").innerText =
-        "MICROPHONE PERMISSION REQUIRED";
-    }
-  };
-
-  recognition.onend = function() {
-
-    if (listening && !restarting) {
-
-      restarting = true;
-
-      setTimeout(() => {
-
-        restarting = false;
-
-        if (listening) {
-          try {
-            recognition.start();
-          } catch (error) {
-            console.log(error);
-          }
-        }
-
-      }, 500);
-    }
-  };
-
-  try {
-    recognition.start();
-  } catch (error) {
-    listening = false;
-    speak("Unable to start voice recognition.");
-  }
+if (!SpeechRecognition) {
+speak("Voice recognition is not supported.");
+return;
 }
 
+if (listening) return;
+
+listening = true;
+
+recognition = new SpeechRecognition();
+
+recognition.lang = "en-IN";
+recognition.continuous = true;
+recognition.interimResults = false;
+
+recognition.onstart = function() {
+
+document.getElementById("status").innerText =
+"JARVIS IS ONLINE";
+
+speak("JARVIS activated. How can I help you?");
+
+};
+
+recognition.onresult = function(event) {
+
+const result =
+event.results[event.results.length - 1];
+
+if (!result.isFinal) return;
+
+const command =
+result[0].transcript.toLowerCase().trim();
+
+processCommand(command);
+
+};
+
+recognition.onerror = function(event) {
+
+if (event.error === "not-allowed") {
+
+listening = false;
+
+document.getElementById("status").innerText =
+"MICROPHONE PERMISSION REQUIRED";
+
+}
+
+};
+
+recognition.onend = function() {
+
+if (listening && !restarting) {
+
+restarting = true;
+
+setTimeout(() => {
+
+restarting = false;
+
+if (listening) {
+
+try {
+recognition.start();
+} catch(error) {
+console.log(error);
+}
+
+}
+
+}, 500);
+
+}
+
+};
+
+try {
+recognition.start();
+} catch(error) {
+
+listening = false;
+speak("Unable to start voice recognition.");
+
+}
+
+}
+
+
+// ================================
+// STOP SYSTEM
+// ================================
 
 function stopListening() {
 
-  listening = false;
+listening = false;
 
-  if (recognition) {
-    recognition.stop();
-  }
+if (recognition) {
+recognition.stop();
+}
 
-  document.getElementById("status").innerText =
-    "SYSTEM STANDBY";
+document.getElementById("status").innerText =
+"SYSTEM STANDBY";
 
-  speak("JARVIS going offline.");
+speak("JARVIS going offline.");
+
 }
 
 
-// =================================
-// APP OPENING SYSTEM
-// =================================
+// ================================
+// APPLICATION LIST
+// ================================
 
 const apps = {
 
-  instagram: {
-    package: "com.instagram.android",
-    url: "https://www.instagram.com/"
-  },
+instagram: {
+package: "com.instagram.android",
+url: "https://www.instagram.com/"
+},
 
-  whatsapp: {
-    package: "com.whatsapp",
-    url: "https://www.whatsapp.com/"
-  },
+whatsapp: {
+package: "com.whatsapp",
+url: "https://www.whatsapp.com/"
+},
 
-  youtube: {
-    package: "com.google.android.youtube",
-    url: "https://www.youtube.com/"
-  },
+youtube: {
+package: "com.google.android.youtube",
+url: "https://www.youtube.com/"
+},
 
-  chrome: {
-    package: "com.android.chrome",
-    url: "https://www.google.com/"
-  },
+chrome: {
+package: "com.android.chrome",
+url: "https://www.google.com/"
+},
 
-  chatgpt: {
-    package: "com.openai.chatgpt",
-    url: "https://chatgpt.com/"
-  },
+chatgpt: {
+package: "com.openai.chatgpt",
+url: "https://chatgpt.com/"
+},
 
-  gmail: {
-    package: "com.google.android.gm",
-    url: "https://mail.google.com/"
-  },
+gmail: {
+package: "com.google.android.gm",
+url: "https://mail.google.com/"
+},
 
-  "free fire": {
-    package: "com.dts.freefireth",
-    url: "https://ff.garena.com/"
-  }
+"free fire": {
+package: "com.dts.freefireth",
+url: "https://ff.garena.com/"
+},
+
+"free fire max": {
+package: "com.dts.freefiremax",
+url: "https://ff.garena.com/"
+}
 
 };
 
 
-// =================================
-// OPEN INSTALLED ANDROID APPS
-// =================================
+// ================================
+// OPEN APPLICATION
+// ================================
 
 function openApp(app) {
 
-  app = app.toLowerCase().trim();
+app = app.toLowerCase().trim();
 
-  if (app === "camera") {
+if (app === "camera") {
 
-    speak("Opening camera");
+speak("Opening camera");
 
-    window.location.href =
-      "intent:#Intent;action=android.media.action.STILL_IMAGE_CAMERA;end";
+window.location.href =
+"intent:#Intent;action=android.media.action.STILL_IMAGE_CAMERA;end";
 
-    return;
-  }
+return;
 
-  const selectedApp = apps[app];
+}
 
-  if (!selectedApp) {
+const selectedApp = apps[app];
 
-    speak("Sorry, app not found.");
+if (!selectedApp) {
 
-    return;
-  }
+speak("Sorry, app not found.");
 
-  speak("Opening " + app);
+return;
 
-  const fallback =
-    encodeURIComponent(selectedApp.url);
+}
 
-  const intentURL =
-    "intent://" +
-    selectedApp.url.replace(/^https?:\/\//, "") +
-    "#Intent;scheme=https;package=" +
-    selectedApp.package +
-    ";S.browser_fallback_url=" +
-    fallback +
-    ";end";
+speak("Opening " + app);
 
-  window.location.href = intentURL;
+const fallback =
+encodeURIComponent(selectedApp.url);
+
+const intentURL =
+"intent://" +
+selectedApp.url.replace(/^https?:\/\//, "") +
+"#Intent;scheme=https;package=" +
+selectedApp.package +
+";S.browser_fallback_url=" +
+fallback +
+";end";
+
+window.location.href = intentURL;
+
 }
 
 
-// =================================
+// ================================
 // COMMAND PROCESSING
-// =================================
+// ================================
 
 function processCommand(command) {
 
-  command = command.toLowerCase().trim();
+command = command.toLowerCase().trim();
 
-  command = command.replace(/^hey jarvis[\s,]*/, "");
-  command = command.replace(/^jarvis[\s,]*/, "");
+command = command.replace(/^hey jarvis[\s,]*/, "");
+command = command.replace(/^jarvis[\s,]*/, "");
 
-  if (!command) return;
+if (!command) return;
 
-  // OPEN APPLICATIONS
 
-  if (command.startsWith("open ")) {
+// OPEN APPLICATIONS
 
-    const app = command.replace("open ", "").trim();
+if (command.startsWith("open ")) {
 
-    openApp(app);
+const app = command.replace(/^open\s+/, "").trim();
 
-    return;
-  }
+openApp(app);
 
-  // TIME
+return;
 
-  if (command.includes("time")) {
-
-    const time = new Date().toLocaleTimeString(
-      "en-IN",
-      { hour: "numeric", minute: "2-digit" }
-    );
-
-    speak("The time is " + time);
-
-    return;
-  }
-
-  // DATE
-
-  if (command.includes("date")) {
-
-    const date = new Date().toLocaleDateString("en-IN");
-
-    speak("Today's date is " + date);
-
-    return;
-  }
-
-  // GREETING
-
-  if (command.includes("hello") ||
-      command.includes("hi")) {
-
-    speak("Hello. JARVIS is ready.");
-
-    return;
-  }
-
-  // WHO ARE YOU
-
-  if (command.includes("who are you")) {
-
-    speak("I am JARVIS, your personal AI assistant.");
-
-    return;
-  }
-
-  // STOP
-
-  if (command.includes("go offline")) {
-
-    stopListening();
-
-    return;
-  }
-
-  // UNKNOWN COMMAND
-
-  speak("Sorry, I don't know that command yet.");
 }
 
 
-// =================================
-// TYPED COMMANDS
-// =================================
+// TIME
+
+if (command.includes("time")) {
+
+const time = new Date().toLocaleTimeString(
+"en-IN",
+{hour: "numeric", minute: "2-digit"}
+);
+
+speak("The time is " + time);
+
+return;
+
+}
+
+
+// DATE
+
+if (command.includes("date")) {
+
+const date = new Date().toLocaleDateString("en-IN");
+
+speak("Today's date is " + date);
+
+return;
+
+}
+
+
+// GREETING
+
+if (command.includes("hello") ||
+command.includes("hi")) {
+
+speak("Hello. JARVIS is ready.");
+
+return;
+
+}
+
+
+// WHO ARE YOU
+
+if (command.includes("who are you")) {
+
+speak("I am JARVIS, your personal AI assistant.");
+
+return;
+
+}
+
+
+// GO OFFLINE
+
+if (command.includes("go offline")) {
+
+stopListening();
+
+return;
+
+}
+
+
+// UNKNOWN COMMAND
+
+speak("Sorry, I don't know that command yet.");
+
+}
+
+
+// ================================
+// TYPED COMMAND
+// ================================
 
 function sendCommand() {
 
-  const input =
-    document.getElementById("commandInput");
+const input =
+document.getElementById("commandInput");
 
-  const command = input.value.trim();
+const command = input.value.trim();
 
-  if (!command) return;
+if (!command) return;
 
-  input.value = "";
+input.value = "";
 
-  processCommand(command);
+processCommand(command);
+
 }
 
 
-// =================================
-// ENTER KEY SUPPORT
-// =================================
+// ENTER KEY
 
 document.getElementById("commandInput")
-  .addEventListener("keydown", function(event) {
+.addEventListener("keydown", function(event) {
 
-    if (event.key === "Enter") {
-      sendCommand();
-    }
+if (event.key === "Enter") {
+sendCommand();
+}
 
-  });
+});
 
 </script>
 
