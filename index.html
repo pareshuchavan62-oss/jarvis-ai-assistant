@@ -56,6 +56,7 @@ input {
 
 <button onclick="startListening()">🎙️ Activate Voice</button>
 <br>
+
 <input id="command" placeholder="Type a command...">
 <button onclick="runTypedCommand()">Run</button>
 
@@ -71,51 +72,66 @@ input {
 <button onclick="openApp('freefire')">Free Fire 🎮</button>
 
 <script>
+
 const statusText = document.getElementById("status");
 
 function speak(text) {
   speechSynthesis.cancel();
+
   const speech = new SpeechSynthesisUtterance(text);
   speech.lang = "en-IN";
   speech.rate = 1;
+
   speechSynthesis.speak(speech);
   statusText.innerText = text;
 }
 
+// APP OPENING SYSTEM
+
 function openApp(app) {
+
   const apps = {
+
     instagram: {
-      url: "https://www.instagram.com/",
-      intent: "intent://app#Intent;scheme=instagram;package=com.instagram.android;end"
+      intent: "intent://instagram.com/#Intent;scheme=https;package=com.instagram.android;end",
+      url: "https://www.instagram.com/"
     },
+
     whatsapp: {
-      url: "https://web.whatsapp.com/",
-      intent: "intent://send#Intent;scheme=whatsapp;package=com.whatsapp;end"
+      intent: "intent://send#Intent;scheme=whatsapp;package=com.whatsapp;end",
+      url: "https://www.whatsapp.com/"
     },
+
     youtube: {
-      url: "https://www.youtube.com/",
-      intent: "intent://www.youtube.com/#Intent;scheme=https;package=com.google.android.youtube;end"
+      intent: "intent://www.youtube.com/#Intent;scheme=https;package=com.google.android.youtube;end",
+      url: "https://www.youtube.com/"
     },
+
     chrome: {
-      url: "https://www.google.com/",
-      intent: "intent://www.google.com/#Intent;scheme=https;package=com.android.chrome;end"
+      intent: "intent://www.google.com/#Intent;scheme=https;package=com.android.chrome;end",
+      url: "https://www.google.com/"
     },
+
     camera: {
-      url: "",
-      intent: "intent:#Intent;action=android.media.action.IMAGE_CAPTURE;end"
+      intent: "intent:#Intent;action=android.media.action.IMAGE_CAPTURE;end",
+      url: null
     },
+
     chatgpt: {
-      url: "https://chatgpt.com/",
-      intent: "intent://chatgpt.com/#Intent;scheme=https;package=com.openai.chatgpt;end"
+      intent: "intent://chatgpt.com/#Intent;scheme=https;package=com.openai.chatgpt;end",
+      url: "https://chatgpt.com/"
     },
+
     gmail: {
-      url: "https://mail.google.com/",
-      intent: "intent://mail.google.com/#Intent;scheme=https;package=com.google.android.gm;end"
+      intent: "intent://mail.google.com/#Intent;scheme=https;package=com.google.android.gm;end",
+      url: "https://mail.google.com/"
     },
+
     freefire: {
-      url: "https://play.google.com/store/search?q=Garena%20Free%20Fire&c=apps",
-      intent: "intent://#Intent;package=com.dts.freefireth;end"
+      intent: "intent:#Intent;package=com.dts.freefireth;end",
+      url: "https://play.google.com/store/search?q=Garena%20Free%20Fire&c=apps"
     }
+
   };
 
   const selected = apps[app];
@@ -127,18 +143,19 @@ function openApp(app) {
 
   speak("Opening " + app);
 
+  // Try opening the Android application first.
   if (selected.intent) {
     window.location.href = selected.intent;
   }
 
-  if (selected.url) {
-    setTimeout(() => {
-      window.location.href = selected.url;
-    }, 1500);
-  }
+  // No automatic website redirect.
+  // This prevents the browser from immediately replacing the app launch.
 }
 
+// VOICE COMMAND SYSTEM
+
 function processCommand(command) {
+
   command = command.toLowerCase().trim();
 
   if (command.includes("hello") || command.includes("hey jarvis")) {
@@ -187,10 +204,15 @@ function processCommand(command) {
 
   else if (command.includes("google search")) {
     const query = command.replace("google search", "").trim();
+
     if (query) {
       speak("Searching Google");
-      window.open("https://www.google.com/search?q=" +
-        encodeURIComponent(query), "_blank");
+
+      window.open(
+        "https://www.google.com/search?q=" +
+        encodeURIComponent(query),
+        "_blank"
+      );
     } else {
       speak("Tell me what to search.");
     }
@@ -201,16 +223,28 @@ function processCommand(command) {
   }
 }
 
+// TYPED COMMAND
+
+function runTypedCommand() {
+  const command = document.getElementById("command").value;
+  processCommand(command);
+}
+
+// VOICE ACTIVATION
+
 function startListening() {
+
   const SpeechRecognition =
-    window.SpeechRecognition || window.webkitSpeechRecognition;
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
 
   if (!SpeechRecognition) {
-    speak("Voice recognition is not supported in this browser.");
+    speak("Voice recognition is not supported.");
     return;
   }
 
   const recognition = new SpeechRecognition();
+
   recognition.lang = "en-IN";
   recognition.continuous = false;
   recognition.interimResults = false;
@@ -218,8 +252,11 @@ function startListening() {
   statusText.innerText = "Listening...";
 
   recognition.onresult = function(event) {
+
     const command = event.results[0][0].transcript;
+
     statusText.innerText = "You said: " + command;
+
     processCommand(command);
   };
 
@@ -230,10 +267,6 @@ function startListening() {
   recognition.start();
 }
 
-function runTypedCommand() {
-  const command = document.getElementById("command").value;
-  processCommand(command);
-}
 </script>
 
 </body>
