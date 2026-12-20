@@ -1,0 +1,59 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JARVIS AI</title>
+  <style>
+    body {
+      background: #050d18;
+      color: #00d9ff;
+      font-family: Arial;
+      text-align: center;
+      padding: 25px;
+    }
+    h1 {
+      margin-top: 70px;
+      letter-spacing: 8px;
+    }
+    .circle {
+      width: 170px;
+      height: 170px;
+      border: 3px solid #00d9ff;
+      border-radius: 50%;
+      margin: 50px auto;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 25px #00d9ff;
+    }
+    button {
+      background: #00d9ff;
+      border: 0;
+      border-radius: 30px;
+      padding: 15px 35px;
+      font-size: 17px;
+    }
+    #status { margin: 25px; }
+  </style>
+</head>
+<body>
+  <h1>J.A.R.V.I.S</h1>
+  <p>PERSONAL AI ASSISTANT</p>
+  <div class="circle">
+    <span>JARVIS</span>
+  </div>
+  <p id="status">SYSTEM ONLINE</p>
+  <button onclick="speak()">ACTIVATE</button>
+
+  <script>
+    function speak() {
+      document.getElementById("status").innerText =
+        "JARVIS IS ONLINE";
+      let msg = new SpeechSynthesisUtterance(
+        "Hello. I am Jarvis. How may I help you?"
+      );
+      speechSynthesis.speak(msg);
+    }
+  </script>
+</body>
+</html>
