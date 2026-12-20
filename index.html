@@ -1,137 +1,238 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JARVIS AI</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS AI Assistant</title>
+
 <style>
 body {
-  background:#050d18;
-  color:#00d9ff;
-  font-family:Arial;
-  text-align:center;
-  padding:25px;
+  background: #050b16;
+  color: #00eaff;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 20px;
 }
-h1 { margin-top:50px; letter-spacing:8px; }
-.circle {
-  width:170px;height:170px;
-  border:3px solid #00d9ff;
-  border-radius:50%;
-  margin:45px auto;
-  display:grid;place-items:center;
-  box-shadow:0 0 25px #00d9ff;
+h1 {
+  font-size: 38px;
+  text-shadow: 0 0 15px #00eaff;
+}
+#status {
+  color: white;
+  margin: 20px;
 }
 button {
-  background:#00d9ff;
-  border:0;border-radius:30px;
-  padding:15px 30px;
-  margin:10px;font-size:17px;
+  background: #071b2d;
+  color: #00eaff;
+  border: 1px solid #00eaff;
+  padding: 14px;
+  margin: 7px;
+  border-radius: 10px;
+  font-size: 16px;
 }
-#status,#heard,#reply { margin:25px 0; }
+button:active {
+  background: #00eaff;
+  color: black;
+}
+input {
+  padding: 13px;
+  width: 85%;
+  border-radius: 8px;
+  border: 1px solid #00eaff;
+  background: #101d2b;
+  color: white;
+  font-size: 16px;
+}
 </style>
 </head>
+
 <body>
 
 <h1>J.A.R.V.I.S</h1>
 <p>PERSONAL AI ASSISTANT</p>
 
-<div class="circle">
-  <span>JARVIS</span>
-</div>
+<p id="status">System Online. Ready.</p>
 
-<p id="status">SYSTEM ONLINE</p>
-<p id="heard">Waiting for your voice...</p>
-<p id="reply"></p>
+<button onclick="startListening()">🎙️ Activate Voice</button>
+<br>
+<input id="command" placeholder="Type a command...">
+<button onclick="runTypedCommand()">Run</button>
 
-<button onclick="listen()">🎙️ SPEAK</button>
+<h3>MY APPLICATIONS</h3>
+
+<button onclick="openApp('instagram')">Instagram</button>
+<button onclick="openApp('whatsapp')">WhatsApp</button>
+<button onclick="openApp('youtube')">YouTube</button>
+<button onclick="openApp('chrome')">Chrome</button>
+<button onclick="openApp('camera')">Camera</button>
+<button onclick="openApp('chatgpt')">ChatGPT</button>
+<button onclick="openApp('gmail')">Gmail</button>
+<button onclick="openApp('freefire')">Free Fire 🎮</button>
 
 <script>
-function say(text) {
-  document.getElementById("reply").innerText = text;
+const statusText = document.getElementById("status");
+
+function speak(text) {
   speechSynthesis.cancel();
-  let msg = new SpeechSynthesisUtterance(text);
-  msg.lang = "en-IN";
-  speechSynthesis.speak(msg);
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = "en-IN";
+  speech.rate = 1;
+  speechSynthesis.speak(speech);
+  statusText.innerText = text;
 }
 
-function listen() {
-  const SR = window.SpeechRecognition ||
-             window.webkitSpeechRecognition;
+function openApp(app) {
+  const apps = {
+    instagram: {
+      url: "https://www.instagram.com/",
+      intent: "intent://app#Intent;scheme=instagram;package=com.instagram.android;end"
+    },
+    whatsapp: {
+      url: "https://web.whatsapp.com/",
+      intent: "intent://send#Intent;scheme=whatsapp;package=com.whatsapp;end"
+    },
+    youtube: {
+      url: "https://www.youtube.com/",
+      intent: "intent://www.youtube.com/#Intent;scheme=https;package=com.google.android.youtube;end"
+    },
+    chrome: {
+      url: "https://www.google.com/",
+      intent: "intent://www.google.com/#Intent;scheme=https;package=com.android.chrome;end"
+    },
+    camera: {
+      url: "",
+      intent: "intent:#Intent;action=android.media.action.IMAGE_CAPTURE;end"
+    },
+    chatgpt: {
+      url: "https://chatgpt.com/",
+      intent: "intent://chatgpt.com/#Intent;scheme=https;package=com.openai.chatgpt;end"
+    },
+    gmail: {
+      url: "https://mail.google.com/",
+      intent: "intent://mail.google.com/#Intent;scheme=https;package=com.google.android.gm;end"
+    },
+    freefire: {
+      url: "https://play.google.com/store/search?q=Garena%20Free%20Fire&c=apps",
+      intent: "intent://#Intent;package=com.dts.freefireth;end"
+    }
+  };
 
-  if (!SR) {
-    say("Voice recognition is not supported in this browser. Please try Chrome.");
+  const selected = apps[app];
+
+  if (!selected) {
+    speak("Application not found.");
     return;
   }
 
-  const recognition = new SR();
+  speak("Opening " + app);
+
+  if (selected.intent) {
+    window.location.href = selected.intent;
+  }
+
+  if (selected.url) {
+    setTimeout(() => {
+      window.location.href = selected.url;
+    }, 1500);
+  }
+}
+
+function processCommand(command) {
+  command = command.toLowerCase().trim();
+
+  if (command.includes("hello") || command.includes("hey jarvis")) {
+    speak("Hello. I am JARVIS. How can I help you?");
+  }
+
+  else if (command.includes("time")) {
+    speak("The time is " + new Date().toLocaleTimeString());
+  }
+
+  else if (command.includes("date")) {
+    speak("Today's date is " + new Date().toLocaleDateString());
+  }
+
+  else if (command.includes("instagram")) {
+    openApp("instagram");
+  }
+
+  else if (command.includes("whatsapp")) {
+    openApp("whatsapp");
+  }
+
+  else if (command.includes("youtube")) {
+    openApp("youtube");
+  }
+
+  else if (command.includes("chrome") || command.includes("browser")) {
+    openApp("chrome");
+  }
+
+  else if (command.includes("camera")) {
+    openApp("camera");
+  }
+
+  else if (command.includes("chatgpt")) {
+    openApp("chatgpt");
+  }
+
+  else if (command.includes("gmail") || command.includes("email")) {
+    openApp("gmail");
+  }
+
+  else if (command.includes("free fire") || command.includes("freefire")) {
+    openApp("freefire");
+  }
+
+  else if (command.includes("google search")) {
+    const query = command.replace("google search", "").trim();
+    if (query) {
+      speak("Searching Google");
+      window.open("https://www.google.com/search?q=" +
+        encodeURIComponent(query), "_blank");
+    } else {
+      speak("Tell me what to search.");
+    }
+  }
+
+  else {
+    speak("Sorry, I don't know that command yet.");
+  }
+}
+
+function startListening() {
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    speak("Voice recognition is not supported in this browser.");
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
   recognition.lang = "en-IN";
+  recognition.continuous = false;
   recognition.interimResults = false;
 
-  document.getElementById("status").innerText =
-    "LISTENING...";
+  statusText.innerText = "Listening...";
 
   recognition.onresult = function(event) {
-    let command = event.results[0][0].transcript.toLowerCase();
-
-    document.getElementById("heard").innerText =
-      "You: " + command;
-
-    document.getElementById("status").innerText =
-      "PROCESSING...";
-
-    if (command.includes("time")) {
-      say("The time is " + new Date().toLocaleTimeString());
-    }
-    else if (command.includes("date")) {
-      say("Today is " + new Date().toDateString());
-    }
-    else if (command.includes("hello")) {
-      say("Hello. How can I help you?");
-    }
-    else if (command.includes("open youtube")) {
-      say("Opening YouTube");
-      window.open("https://youtube.com", "_blank");
-    }
-    
-else if (command.startsWith("search ")) {
-  let query = command.replace("search ", "");
-  say("Searching Google for " + query);
-  window.open(
-    "https://www.google.com/search?q=" +
-    encodeURIComponent(query), "_blank"
-  );
-}
-else if (command.includes("open google")) {
-  say("Opening Google");
-  window.open("https://google.com", "_blank");
-}
-else if (command.includes("open youtube")) {
-  say("Opening YouTube");
-  window.open("https://youtube.com", "_blank");
-}
-else {
-  say("I don't know that command yet.");
-}
-
-
-    document.getElementById("status").innerText =
-      "SYSTEM ONLINE";
+    const command = event.results[0][0].transcript;
+    statusText.innerText = "You said: " + command;
+    processCommand(command);
   };
 
   recognition.onerror = function() {
-    document.getElementById("status").innerText =
-      "VOICE ERROR - TRY AGAIN";
-  };
-
-  recognition.onend = function() {
-    if (document.getElementById("status").innerText ===
-        "LISTENING...") {
-      document.getElementById("status").innerText =
-        "SYSTEM ONLINE";
-    }
+    statusText.innerText = "Voice error. Try again.";
   };
 
   recognition.start();
+}
+
+function runTypedCommand() {
+  const command = document.getElementById("command").value;
+  processCommand(command);
 }
 </script>
 
