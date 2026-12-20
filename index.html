@@ -2,58 +2,121 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>JARVIS AI</title>
-  <style>
-    body {
-      background: #050d18;
-      color: #00d9ff;
-      font-family: Arial;
-      text-align: center;
-      padding: 25px;
-    }
-    h1 {
-      margin-top: 70px;
-      letter-spacing: 8px;
-    }
-    .circle {
-      width: 170px;
-      height: 170px;
-      border: 3px solid #00d9ff;
-      border-radius: 50%;
-      margin: 50px auto;
-      display: grid;
-      place-items: center;
-      box-shadow: 0 0 25px #00d9ff;
-    }
-    button {
-      background: #00d9ff;
-      border: 0;
-      border-radius: 30px;
-      padding: 15px 35px;
-      font-size: 17px;
-    }
-    #status { margin: 25px; }
-  </style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JARVIS AI</title>
+<style>
+body {
+  background:#050d18;
+  color:#00d9ff;
+  font-family:Arial;
+  text-align:center;
+  padding:25px;
+}
+h1 { margin-top:50px; letter-spacing:8px; }
+.circle {
+  width:170px;height:170px;
+  border:3px solid #00d9ff;
+  border-radius:50%;
+  margin:45px auto;
+  display:grid;place-items:center;
+  box-shadow:0 0 25px #00d9ff;
+}
+button {
+  background:#00d9ff;
+  border:0;border-radius:30px;
+  padding:15px 30px;
+  margin:10px;font-size:17px;
+}
+#status,#heard,#reply { margin:25px 0; }
+</style>
 </head>
 <body>
-  <h1>J.A.R.V.I.S</h1>
-  <p>PERSONAL AI ASSISTANT</p>
-  <div class="circle">
-    <span>JARVIS</span>
-  </div>
-  <p id="status">SYSTEM ONLINE</p>
-  <button onclick="speak()">ACTIVATE</button>
 
-  <script>
-    function speak() {
-      document.getElementById("status").innerText =
-        "JARVIS IS ONLINE";
-      let msg = new SpeechSynthesisUtterance(
-        "Hello. I am Jarvis. How may I help you?"
-      );
-      speechSynthesis.speak(msg);
+<h1>J.A.R.V.I.S</h1>
+<p>PERSONAL AI ASSISTANT</p>
+
+<div class="circle">
+  <span>JARVIS</span>
+</div>
+
+<p id="status">SYSTEM ONLINE</p>
+<p id="heard">Waiting for your voice...</p>
+<p id="reply"></p>
+
+<button onclick="listen()">🎙️ SPEAK</button>
+
+<script>
+function say(text) {
+  document.getElementById("reply").innerText = text;
+  speechSynthesis.cancel();
+  let msg = new SpeechSynthesisUtterance(text);
+  msg.lang = "en-IN";
+  speechSynthesis.speak(msg);
+}
+
+function listen() {
+  const SR = window.SpeechRecognition ||
+             window.webkitSpeechRecognition;
+
+  if (!SR) {
+    say("Voice recognition is not supported in this browser. Please try Chrome.");
+    return;
+  }
+
+  const recognition = new SR();
+  recognition.lang = "en-IN";
+  recognition.interimResults = false;
+
+  document.getElementById("status").innerText =
+    "LISTENING...";
+
+  recognition.onresult = function(event) {
+    let command = event.results[0][0].transcript.toLowerCase();
+
+    document.getElementById("heard").innerText =
+      "You: " + command;
+
+    document.getElementById("status").innerText =
+      "PROCESSING...";
+
+    if (command.includes("time")) {
+      say("The time is " + new Date().toLocaleTimeString());
     }
-  </script>
+    else if (command.includes("date")) {
+      say("Today is " + new Date().toDateString());
+    }
+    else if (command.includes("hello")) {
+      say("Hello. How can I help you?");
+    }
+    else if (command.includes("open youtube")) {
+      say("Opening YouTube");
+      window.open("https://youtube.com", "_blank");
+    }
+    else {
+      say("I heard you say " + command +
+          ". I am ready for more commands.");
+    }
+
+    document.getElementById("status").innerText =
+      "SYSTEM ONLINE";
+  };
+
+  recognition.onerror = function() {
+    document.getElementById("status").innerText =
+      "VOICE ERROR - TRY AGAIN";
+  };
+
+  recognition.onend = function() {
+    if (document.getElementById("status").innerText ===
+        "LISTENING...") {
+      document.getElementById("status").innerText =
+        "SYSTEM ONLINE";
+    }
+  };
+
+  recognition.start();
+}
+</script>
+
 </body>
 </html>
