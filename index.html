@@ -7,265 +7,486 @@
 <title>JARVIS AI Assistant</title>
 
 <style>
+* {
+  box-sizing: border-box;
+}
+
 body {
-  background: #050b16;
-  color: #00eaff;
+  margin: 0;
+  min-height: 100vh;
+  background: #050b18;
+  color: #00d9ff;
   font-family: Arial, sans-serif;
   text-align: center;
-  padding: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
+
+.container {
+  width: 92%;
+  max-width: 450px;
+  padding: 25px 15px;
+}
+
 h1 {
   font-size: 38px;
-  text-shadow: 0 0 15px #00eaff;
+  letter-spacing: 6px;
+  text-shadow: 0 0 20px #00d9ff;
 }
+
+.circle {
+  width: 180px;
+  height: 180px;
+  border: 3px solid #00d9ff;
+  border-radius: 50%;
+  margin: 30px auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0 0 25px #00d9ff,
+              inset 0 0 25px #00d9ff;
+  animation: glow 2s infinite alternate;
+}
+
+.circle span {
+  font-size: 55px;
+}
+
+@keyframes glow {
+  from { box-shadow: 0 0 10px #00d9ff; }
+  to { box-shadow: 0 0 35px #00d9ff; }
+}
+
 #status {
-  color: white;
+  color: #ffffff;
   margin: 20px;
+  font-size: 15px;
 }
+
 button {
-  background: #071b2d;
-  color: #00eaff;
-  border: 1px solid #00eaff;
-  padding: 14px;
-  margin: 7px;
-  border-radius: 10px;
+  background: transparent;
+  color: #00d9ff;
+  border: 2px solid #00d9ff;
+  padding: 13px 25px;
+  border-radius: 30px;
   font-size: 16px;
+  margin: 8px;
+  cursor: pointer;
 }
+
 button:active {
-  background: #00eaff;
-  color: black;
+  background: #00d9ff;
+  color: #000;
 }
+
 input {
-  padding: 13px;
-  width: 85%;
-  border-radius: 8px;
-  border: 1px solid #00eaff;
-  background: #101d2b;
+  width: 90%;
+  padding: 14px;
+  margin-top: 20px;
+  border: 1px solid #00d9ff;
+  border-radius: 25px;
+  background: #101c30;
   color: white;
-  font-size: 16px;
+  font-size: 15px;
+  outline: none;
+}
+
+#response {
+  color: white;
+  min-height: 45px;
+  margin-top: 20px;
+  line-height: 1.5;
+}
+
+.apps {
+  margin-top: 25px;
+  color: white;
+  font-size: 13px;
+  line-height: 2;
 }
 </style>
 </head>
 
 <body>
 
-<h1>J.A.R.V.I.S</h1>
-<p>PERSONAL AI ASSISTANT</p>
+<div class="container">
 
-<p id="status">System Online. Ready.</p>
+  <h1>J.A.R.V.I.S</h1>
 
-<button onclick="startListening()">🎙️ Activate Voice</button>
-<br>
+  <div class="circle">
+    <span>AI</span>
+  </div>
 
-<input id="command" placeholder="Type a command...">
-<button onclick="runTypedCommand()">Run</button>
+  <div id="status">SYSTEM OFFLINE</div>
 
-<h3>MY APPLICATIONS</h3>
+  <button onclick="startListening()">
+    ACTIVATE JARVIS
+  </button>
 
-<button onclick="openApp('instagram')">Instagram</button>
-<button onclick="openApp('whatsapp')">WhatsApp</button>
-<button onclick="openApp('youtube')">YouTube</button>
-<button onclick="openApp('chrome')">Chrome</button>
-<button onclick="openApp('camera')">Camera</button>
-<button onclick="openApp('chatgpt')">ChatGPT</button>
-<button onclick="openApp('gmail')">Gmail</button>
-<button onclick="openApp('freefire')">Free Fire 🎮</button>
+  <button onclick="stopListening()">
+    STOP
+  </button>
+
+  <br>
+
+  <input
+    type="text"
+    id="commandInput"
+    placeholder="Type a command..."
+  >
+
+  <button onclick="sendCommand()">
+    SEND
+  </button>
+
+  <div id="response">
+    Hello! I am JARVIS. Ready to assist you.
+  </div>
+
+  <div class="apps">
+    <h3>CONNECTED APPLICATIONS</h3>
+    Instagram | WhatsApp | YouTube | Chrome
+    <br>
+    Camera | ChatGPT | Gmail | Free Fire
+  </div>
+
+</div>
 
 <script>
 
-const statusText = document.getElementById("status");
+// =================================
+// JARVIS VOICE SYSTEM
+// =================================
 
-function speak(text) {
-  speechSynthesis.cancel();
+const SpeechRecognition =
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
 
-  const speech = new SpeechSynthesisUtterance(text);
+let recognition = null;
+let listening = false;
+let restarting = false;
+
+function speak(message) {
+
+  document.getElementById("response").innerText = message;
+
+  if (!("speechSynthesis" in window)) return;
+
+  window.speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(message);
+
   speech.lang = "en-IN";
   speech.rate = 1;
+  speech.pitch = 1;
 
-  speechSynthesis.speak(speech);
-  statusText.innerText = text;
+  window.speechSynthesis.speak(speech);
 }
 
+
+// =================================
+// VOICE ACTIVATION
+// =================================
+
+function startListening() {
+
+  if (!SpeechRecognition) {
+    speak("Voice recognition is not supported in this browser.");
+    return;
+  }
+
+  if (listening) return;
+
+  listening = true;
+
+  recognition = new SpeechRecognition();
+
+  recognition.lang = "en-IN";
+  recognition.continuous = true;
+  recognition.interimResults = false;
+
+  recognition.onstart = function() {
+
+    document.getElementById("status").innerText =
+      "JARVIS IS ONLINE";
+
+    speak("JARVIS activated. How can I help you?");
+  };
+
+  recognition.onresult = function(event) {
+
+    const result =
+      event.results[event.results.length - 1];
+
+    if (!result.isFinal) return;
+
+    const command = result[0].transcript.toLowerCase().trim();
+
+    document.getElementById("response").innerText =
+      "You said: " + command;
+
+    processCommand(command);
+  };
+
+  recognition.onerror = function(event) {
+
+    if (event.error === "not-allowed") {
+      listening = false;
+      document.getElementById("status").innerText =
+        "MICROPHONE PERMISSION REQUIRED";
+    }
+  };
+
+  recognition.onend = function() {
+
+    if (listening && !restarting) {
+
+      restarting = true;
+
+      setTimeout(() => {
+
+        restarting = false;
+
+        if (listening) {
+          try {
+            recognition.start();
+          } catch (error) {
+            console.log(error);
+          }
+        }
+
+      }, 500);
+    }
+  };
+
+  try {
+    recognition.start();
+  } catch (error) {
+    listening = false;
+    speak("Unable to start voice recognition.");
+  }
+}
+
+
+function stopListening() {
+
+  listening = false;
+
+  if (recognition) {
+    recognition.stop();
+  }
+
+  document.getElementById("status").innerText =
+    "SYSTEM STANDBY";
+
+  speak("JARVIS going offline.");
+}
+
+
+// =================================
 // APP OPENING SYSTEM
+// =================================
+
+const apps = {
+
+  instagram: {
+    package: "com.instagram.android",
+    url: "https://www.instagram.com/"
+  },
+
+  whatsapp: {
+    package: "com.whatsapp",
+    url: "https://www.whatsapp.com/"
+  },
+
+  youtube: {
+    package: "com.google.android.youtube",
+    url: "https://www.youtube.com/"
+  },
+
+  chrome: {
+    package: "com.android.chrome",
+    url: "https://www.google.com/"
+  },
+
+  chatgpt: {
+    package: "com.openai.chatgpt",
+    url: "https://chatgpt.com/"
+  },
+
+  gmail: {
+    package: "com.google.android.gm",
+    url: "https://mail.google.com/"
+  },
+
+  "free fire": {
+    package: "com.dts.freefireth",
+    url: "https://ff.garena.com/"
+  }
+
+};
+
+
+// =================================
+// OPEN INSTALLED ANDROID APPS
+// =================================
 
 function openApp(app) {
 
-  const apps = {
+  app = app.toLowerCase().trim();
 
-    instagram: {
-      intent: "intent://instagram.com/#Intent;scheme=https;package=com.instagram.android;end",
-      url: "https://www.instagram.com/"
-    },
+  if (app === "camera") {
 
-    whatsapp: {
-      intent: "intent://send#Intent;scheme=whatsapp;package=com.whatsapp;end",
-      url: "https://www.whatsapp.com/"
-    },
+    speak("Opening camera");
 
-    youtube: {
-      intent: "intent://www.youtube.com/#Intent;scheme=https;package=com.google.android.youtube;end",
-      url: "https://www.youtube.com/"
-    },
+    window.location.href =
+      "intent:#Intent;action=android.media.action.STILL_IMAGE_CAMERA;end";
 
-    chrome: {
-      intent: "intent://www.google.com/#Intent;scheme=https;package=com.android.chrome;end",
-      url: "https://www.google.com/"
-    },
+    return;
+  }
 
-    camera: {
-      intent: "intent:#Intent;action=android.media.action.IMAGE_CAPTURE;end",
-      url: null
-    },
+  const selectedApp = apps[app];
 
-    chatgpt: {
-      intent: "intent://chatgpt.com/#Intent;scheme=https;package=com.openai.chatgpt;end",
-      url: "https://chatgpt.com/"
-    },
+  if (!selectedApp) {
 
-    gmail: {
-      intent: "intent://mail.google.com/#Intent;scheme=https;package=com.google.android.gm;end",
-      url: "https://mail.google.com/"
-    },
+    speak("Sorry, app not found.");
 
-    freefire: {
-      intent: "intent:#Intent;package=com.dts.freefireth;end",
-      url: "https://play.google.com/store/search?q=Garena%20Free%20Fire&c=apps"
-    }
-
-  };
-
-  const selected = apps[app];
-
-  if (!selected) {
-    speak("Application not found.");
     return;
   }
 
   speak("Opening " + app);
 
-  // Try opening the Android application first.
-  if (selected.intent) {
-    window.location.href = selected.intent;
-  }
+  const fallback =
+    encodeURIComponent(selectedApp.url);
 
-  // No automatic website redirect.
-  // This prevents the browser from immediately replacing the app launch.
+  const intentURL =
+    "intent://" +
+    selectedApp.url.replace(/^https?:\/\//, "") +
+    "#Intent;scheme=https;package=" +
+    selectedApp.package +
+    ";S.browser_fallback_url=" +
+    fallback +
+    ";end";
+
+  window.location.href = intentURL;
 }
 
-// VOICE COMMAND SYSTEM
+
+// =================================
+// COMMAND PROCESSING
+// =================================
 
 function processCommand(command) {
 
   command = command.toLowerCase().trim();
 
-  if (command.includes("hello") || command.includes("hey jarvis")) {
-    speak("Hello. I am JARVIS. How can I help you?");
-  }
+  command = command.replace(/^hey jarvis[\s,]*/, "");
+  command = command.replace(/^jarvis[\s,]*/, "");
 
-  else if (command.includes("time")) {
-    speak("The time is " + new Date().toLocaleTimeString());
-  }
+  if (!command) return;
 
-  else if (command.includes("date")) {
-    speak("Today's date is " + new Date().toLocaleDateString());
-  }
+  // OPEN APPLICATIONS
 
-  else if (command.includes("instagram")) {
-    openApp("instagram");
-  }
+  if (command.startsWith("open ")) {
 
-  else if (command.includes("whatsapp")) {
-    openApp("whatsapp");
-  }
+    const app = command.replace("open ", "").trim();
 
-  else if (command.includes("youtube")) {
-    openApp("youtube");
-  }
+    openApp(app);
 
-  else if (command.includes("chrome") || command.includes("browser")) {
-    openApp("chrome");
-  }
-
-  else if (command.includes("camera")) {
-    openApp("camera");
-  }
-
-  else if (command.includes("chatgpt")) {
-    openApp("chatgpt");
-  }
-
-  else if (command.includes("gmail") || command.includes("email")) {
-    openApp("gmail");
-  }
-
-  else if (command.includes("free fire") || command.includes("freefire")) {
-    openApp("freefire");
-  }
-
-  else if (command.includes("google search")) {
-    const query = command.replace("google search", "").trim();
-
-    if (query) {
-      speak("Searching Google");
-
-      window.open(
-        "https://www.google.com/search?q=" +
-        encodeURIComponent(query),
-        "_blank"
-      );
-    } else {
-      speak("Tell me what to search.");
-    }
-  }
-
-  else {
-    speak("Sorry, I don't know that command yet.");
-  }
-}
-
-// TYPED COMMAND
-
-function runTypedCommand() {
-  const command = document.getElementById("command").value;
-  processCommand(command);
-}
-
-// VOICE ACTIVATION
-
-function startListening() {
-
-  const SpeechRecognition =
-    window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
-
-  if (!SpeechRecognition) {
-    speak("Voice recognition is not supported.");
     return;
   }
 
-  const recognition = new SpeechRecognition();
+  // TIME
 
-  recognition.lang = "en-IN";
-  recognition.continuous = false;
-  recognition.interimResults = false;
+  if (command.includes("time")) {
 
-  statusText.innerText = "Listening...";
+    const time = new Date().toLocaleTimeString(
+      "en-IN",
+      { hour: "numeric", minute: "2-digit" }
+    );
 
-  recognition.onresult = function(event) {
+    speak("The time is " + time);
 
-    const command = event.results[0][0].transcript;
+    return;
+  }
 
-    statusText.innerText = "You said: " + command;
+  // DATE
 
-    processCommand(command);
-  };
+  if (command.includes("date")) {
 
-  recognition.onerror = function() {
-    statusText.innerText = "Voice error. Try again.";
-  };
+    const date = new Date().toLocaleDateString("en-IN");
 
-  recognition.start();
+    speak("Today's date is " + date);
+
+    return;
+  }
+
+  // GREETING
+
+  if (command.includes("hello") ||
+      command.includes("hi")) {
+
+    speak("Hello. JARVIS is ready.");
+
+    return;
+  }
+
+  // WHO ARE YOU
+
+  if (command.includes("who are you")) {
+
+    speak("I am JARVIS, your personal AI assistant.");
+
+    return;
+  }
+
+  // STOP
+
+  if (command.includes("go offline")) {
+
+    stopListening();
+
+    return;
+  }
+
+  // UNKNOWN COMMAND
+
+  speak("Sorry, I don't know that command yet.");
 }
+
+
+// =================================
+// TYPED COMMANDS
+// =================================
+
+function sendCommand() {
+
+  const input =
+    document.getElementById("commandInput");
+
+  const command = input.value.trim();
+
+  if (!command) return;
+
+  input.value = "";
+
+  processCommand(command);
+}
+
+
+// =================================
+// ENTER KEY SUPPORT
+// =================================
+
+document.getElementById("commandInput")
+  .addEventListener("keydown", function(event) {
+
+    if (event.key === "Enter") {
+      sendCommand();
+    }
+
+  });
 
 </script>
 
